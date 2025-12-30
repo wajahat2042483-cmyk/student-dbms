@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Generate Fee{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Generate Fee Challan</h1></div>
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label>Select Student *</label>
+            <select name="student_id" class="form-control" required>
+                <option value="">Select a student</option>
+                {% for student in students %}
+                <option value="{{ student.id }}">{{ student.student_id }} - {{ student.first_name }} {{ student.last_name }} ({{ student.class }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Month *</label>
+                <select name="month" class="form-control" required>
+                    {% for i in range(1, 13) %}
+                    <option value="{{ i }}">{{ ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][i-1] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Year *</label>
+                <input type="number" name="year" class="form-control" value="{{ 2025 }}" required>
+            </div>
+        </div>
+        <div class="btn-group">
+            <button type="submit" class="btn btn-success">Generate Challan</button>
+            <a href="{{ url_for('main.fees') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

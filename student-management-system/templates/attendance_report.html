@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Attendance Report{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Attendance Report</h1></div>
+<div class="card">
+    <form method="GET">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Student</label>
+                <select name="student_id" class="form-control">
+                    <option value="">Select Student</option>
+                    {% for student in students %}
+                    <option value="{{ student.id }}">{{ student.student_id }} - {{ student.first_name }} {{ student.last_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>From Date</label>
+                <input type="date" name="start_date" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>To Date</label>
+                <input type="date" name="end_date" class="form-control">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Generate Report</button>
+    </form>
+    
+    {% if summary %}
+    <div style="margin-top: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>Summary for {{ student.first_name }} {{ student.last_name }}</h3>
+            <a href="{{ url_for('main.export_attendance_excel', student_id=student.id, start_date=start_date, end_date=end_date) }}" 
+               class="btn btn-success">Export to Excel</a>
+        </div>
+        <p>Period: {{ start_date }} to {{ end_date }}</p>
+        <p>Total Days: {{ summary.total_days }}</p>
+        <p>Present: {{ summary.present }}</p>
+        <p>Absent: {{ summary.absent }}</p>
+        <p>Leave: {{ summary.leave }}</p>
+        {% if summary.total_days and summary.total_days > 0 %}
+        <p>Attendance Percentage: {{ "%.2f"|format((summary.present or 0) / summary.total_days * 100) }}%</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

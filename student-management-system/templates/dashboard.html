@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ school_name or 'The NorthStar Academy' }}{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+        border-radius: 10px;
+        color: white;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .dashboard-header h1 {
+        font-size: 2rem;
+        margin: 0;
+    }
+    .dashboard-school-info {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .dashboard-school-logo {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+        background: white;
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card-new {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border: 2px solid #e3f2fd;
+        text-align: center;
+        transition: transform 0.2s;
+    }
+    .stat-card-new:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .stat-icon {
+        font-size: 3rem;
+        color: #2196F3;
+        margin-bottom: 0.5rem;
+    }
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #1a237e;
+        margin: 0.5rem 0;
+    }
+    .stat-label {
+        color: #757575;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 2rem;
+    }
+    .calendar-widget {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+        border-radius: 10px;
+        color: white;
+        height: fit-content;
+    }
+    .calendar-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+    @media (max-width: 968px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-header">
+    <div class="dashboard-school-info">
+        {% if school_logo %}
+        <img src="{{ url_for('static', filename='uploads/' + school_logo) }}" alt="School Logo" class="dashboard-school-logo">
+        {% endif %}
+        <div>
+            <h1>{{ school_name or 'The NorthStar Academy' }}</h1>
+            <p style="margin: 0.5rem 0 0 0;">Welcome back, {{ session.get('admin_name', 'Admin') }}!</p>
+        </div>
+    </div>
+    <div style="text-align: right;">
+        <div style="font-size: 0.9rem; opacity: 0.9;">Academic Year</div>
+        <div style="font-size: 1.5rem; font-weight: bold;">{{ academic_year or '2024-25' }}</div>
+    </div>
+</div>
+
+<div class="dashboard-stats">
+    <div class="stat-card-new">
+        <div class="stat-icon">👥</div>
+        <div class="stat-number">{{ stats.total_students }}</div>
+        <div class="stat-label">Total Students</div>
+    </div>
+    
+    <div class="stat-card-new">
+        <div class="stat-icon">🎓</div>
+        <div class="stat-number">{{ stats.total_teachers }}</div>
+        <div class="stat-label">Total Employees</div>
+    </div>
+    
+    <div class="stat-card-new">
+        <div class="stat-icon">👤</div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">Total Guardians</div>
+    </div>
+    
+    <div class="stat-card-new">
+        <div class="stat-icon">🧮</div>
+        <div class="stat-number">{{ stats.pending_fees_count }}</div>
+        <div class="stat-label">Total Due Fee</div>
+    </div>
+    
+    <div class="stat-card-new">
+        <div class="stat-icon">📢</div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">Announcements</div>
+    </div>
+    
+    <div class="stat-card-new">
+        <div class="stat-icon">✉️</div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">Total Messages</div>
+    </div>
+    
+    <a href="{{ url_for('main.students_on_leave') }}" style="text-decoration: none; color: inherit;">
+        <div class="stat-card-new">
+            <div class="stat-icon">🏖️</div>
+            <div class="stat-number">{{ stats.students_on_leave_count }}</div>
+            <div class="stat-label">Students on Leave</div>
+        </div>
+    </a>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-header" style="background: #e3f2fd; padding: 1rem; border-radius: 8px 8px 0 0;">
+            <h2 style="margin: 0; color: #1a237e;">📅 CALENDAR</h2>
+        </div>
+        <div style="padding: 1rem;">
+            <div style="text-align: center; font-size: 1.5rem; font-weight: bold; margin: 2rem 0;">
+                {{ current_month }} {{ current_year }}
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; text-align: center;">
+                <div style="font-weight: bold; color: #2196F3;">SUN</div>
+                <div style="font-weight: bold; color: #2196F3;">MON</div>
+                <div style="font-weight: bold; color: #2196F3;">TUE</div>
+                <div style="font-weight: bold; color: #2196F3;">WED</div>
+                <div style="font-weight: bold; color: #2196F3;">THU</div>
+                <div style="font-weight: bold; color: #2196F3;">FRI</div>
+                <div style="font-weight: bold; color: #2196F3;">SAT</div>
+                {% for day in calendar_days %}
+                <div style="padding: 0.5rem; {% if day == current_day %}background: #2196F3; color: white; border-radius: 50%; font-weight: bold;{% endif %}">
+                    {{ day if day else '' }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="calendar-widget">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2 style="margin: 0; font-size: 1.5rem;">📅 Upcoming Events</h2>
+            <a href="{{ url_for('main.events') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.2); border: none; color: white;">✚ Add Event</a>
+        </div>
+        {% if upcoming_events %}
+        <div style="max-height: 300px; overflow-y: auto;">
+            {% for event in upcoming_events %}
+            <div style="background: rgba(255,255,255,0.15); padding: 1rem; border-radius: 8px; margin-bottom: 0.8rem;">
+                <div style="font-weight: bold; font-size: 1.1rem;">{{ event.title }}</div>
+                <div style="font-size: 0.9rem; opacity: 0.9; margin-top: 0.3rem;">📆 {{ event.event_date }}</div>
+                {% if event.description %}
+                <div style="font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.85;">{{ event.description }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 2rem; opacity: 0.7;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📅</div>
+            <p style="margin: 0;">No upcoming events</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h2>Quick Actions</h2>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('main.add_student') }}" class="btn btn-primary">➜ Add Student</a>
+        <a href="{{ url_for('main.add_teacher') }}" class="btn btn-success">➜ Add Teacher</a>
+        <a href="{{ url_for('main.timetable') }}" class="btn btn-info">📅 View Timetable</a>
+        <a href="{{ url_for('main.mark_attendance') }}" class="btn btn-secondary">✅ Mark Attendance</a>
+    </div>
+</div>
+{% endblock %}

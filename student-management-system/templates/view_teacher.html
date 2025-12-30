@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}View Teacher{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Teacher Details</h1></div>
+<div class="card">
+    <p><strong>Teacher ID:</strong> {{ teacher.teacher_id }}</p>
+    <p><strong>Name:</strong> {{ teacher.first_name }} {{ teacher.last_name }}</p>
+    <p><strong>Subject:</strong> {{ teacher.subject }}</p>
+    <p><strong>Qualification:</strong> {{ teacher.qualification }}</p>
+    <p><strong>Phone:</strong> {{ teacher.phone }}</p>
+    <p><strong>Email:</strong> {{ teacher.email or 'N/A' }}</p>
+    <p><strong>Address:</strong> {{ teacher.address }}</p>
+    <p><strong>Salary:</strong> Rs. {{ teacher.salary }}</p>
+    <div class="btn-group">
+        <a href="{{ url_for('main.edit_teacher', teacher_id=teacher.id) }}" class="btn btn-primary">Edit</a>
+        <a href="{{ url_for('main.teachers') }}" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+{% endblock %}

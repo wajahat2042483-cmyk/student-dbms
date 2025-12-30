@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Mark Teacher Attendance - {{ global_school_name }}{% endblock %}
+
+{% block content %}
+<style>
+    .attendance-btn {
+        padding: 0.5rem 1rem;
+        border: 2px solid;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.2s;
+        margin: 0 0.2rem;
+    }
+    .attendance-btn.present {
+        background: #E8F5E9;
+        border-color: #4CAF50;
+        color: #4CAF50;
+    }
+    .attendance-btn.present.active {
+        background: #4CAF50;
+        color: white;
+    }
+    .attendance-btn.absent {
+        background: #FFEBEE;
+        border-color: #F44336;
+        color: #F44336;
+    }
+    .attendance-btn.absent.active {
+        background: #F44336;
+        color: white;
+    }
+    .attendance-btn.leave {
+        background: #FFF3E0;
+        border-color: #FF9800;
+        color: #FF9800;
+    }
+    .attendance-btn.leave.active {
+        background: #FF9800;
+        color: white;
+    }
+</style>
+
+<div class="page-header">
+    <h1>👨‍🏫 Mark Teacher Attendance</h1>
+    <div>
+        <a href="{{ url_for('main.export_teacher_attendance') }}" class="btn btn-success">📊 Export Report</a>
+        <a href="{{ url_for('main.attendance') }}" class="btn btn-secondary">← Back</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Select Date</h2>
+    </div>
+    <form method="GET" style="display: flex; gap: 1rem; align-items: end;">
+        <div class="form-group" style="flex: 1; margin-bottom: 0;">
+            <label>Date</label>
+            <input type="date" name="date" class="form-control" value="{{ selected_date }}" onchange="this.form.submit()">
+        </div>
+    </form>
+</div>
+
+<form method="POST">
+    <input type="hidden" name="date" value="{{ selected_date }}">
+    
+    <div class="card" style="margin-top: 2rem;">
+        <div class="card-header" style="background: #e3f2fd; display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="margin: 0;">Teacher Attendance for {{ selected_date }}</h2>
+            <button type="submit" class="btn btn-primary">💾 Save Attendance</button>
+        </div>
+        
+        {% if teachers %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 15%;">Teacher ID</th>
+                    <th style="width: 25%;">Name</th>
+                    <th style="width: 15%;">Subject</th>
+                    <th style="width: 25%;">Status</th>
+                    <th style="width: 20%;">Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for teacher in teachers %}
+                <tr>
+                    <td>{{ teacher.teacher_id }}</td>
+                    <td><strong>{{ teacher.first_name }} {{ teacher.last_name }}</strong></td>
+                    <td>{{ teacher.subject }}</td>
+                    <td>
+                        <div class="attendance-buttons">
+                            <input type="radio" name="status_{{ teacher.id }}" value="present" id="present_{{ teacher.id }}" 
+                                   {% if teacher.status == 'present' %}checked{% endif %} style="display: none;">
+                            <label for="present_{{ teacher.id }}" class="attendance-btn present {% if teacher.status == 'present' %}active{% endif %}">
+                                ✓ Present
+                            </label>
+                            
+                            <input type="radio" name="status_{{ teacher.id }}" value="absent" id="absent_{{ teacher.id }}" 
+                                   {% if teacher.status == 'absent' %}checked{% endif %} style="display: none;">
+                            <label for="absent_{{ teacher.id }}" class="attendance-btn absent {% if teacher.status == 'absent' %}active{% endif %}">
+                                ✗ Absent
+                            </label>
+                            
+                            <input type="radio" name="status_{{ teacher.id }}" value="leave" id="leave_{{ teacher.id }}" 
+                                   {% if teacher.status == 'leave' %}checked{% endif %} style="display: none;">
+                            <label for="leave_{{ teacher.id }}" class="attendance-btn leave {% if teacher.status == 'leave' %}active{% endif %}">
+                                📅 Leave
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <input type="text" name="remarks_{{ teacher.id }}" class="form-control" 
+                               placeholder="Optional" value="{{ teacher.remarks or '' }}">
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div style="padding: 1.5rem; background: #f5f5f5; border-top: 1px solid #e0e0e0;">
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">💾 Save All Attendance</button>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #999;">
+            <p>No teachers found.</p>
+        </div>
+        {% endif %}
+    </div>
+</form>
+
+<script>
+    // Add click handlers for attendance buttons
+    document.querySelectorAll('.attendance-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const input = this.previousElementSibling || this.parentElement.querySelector('input[type="radio"]');
+            if (input) {
+                // Remove active class from all buttons in this group
+                this.parentElement.querySelectorAll('.attendance-btn').forEach(b => b.classList.remove('active'));
+                // Add active class to clicked button
+                this.classList.add('active');
+            }
+        });
+    });
+</script>
+{% endblock %}

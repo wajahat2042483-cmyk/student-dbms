@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Fee Structure - {{ global_school_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>💰 Fee Structure Management</h1>
+    <p>Set fees for all classes - Monthly, Admission & Exam fees</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+    <!-- Add/Edit Fee Form -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Set Fee Structure</h2>
+        </div>
+        <form method="POST" action="{{ url_for('main.update_fee_structure') }}">
+            <div class="form-group">
+                <label>Select Class *</label>
+                <select name="class" class="form-control" required id="classSelect" onchange="loadFee(this.value)">
+                    <option value="">-- Select Class --</option>
+                    <option value="Nursery">Nursery</option>
+                    <option value="KG1">KG1</option>
+                    <option value="KG2">KG2</option>
+                    <option value="Grade 1">Grade 1</option>
+                    <option value="Grade 2">Grade 2</option>
+                    <option value="Grade 3">Grade 3</option>
+                    <option value="Grade 4">Grade 4</option>
+                    <option value="Grade 5">Grade 5</option>
+                    <option value="Grade 6">Grade 6</option>
+                    <option value="Grade 7">Grade 7</option>
+                    <option value="Grade 8">Grade 8</option>
+                    <option value="Grade 9">Grade 9</option>
+                    <option value="Grade 10">Grade 10</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="monthly_fee">Monthly Fee (Rs.) *</label>
+                <input type="number" id="monthly_fee" name="monthly_fee" class="form-control" 
+                       step="0.01" min="0" required placeholder="e.g., 2000">
+            </div>
+            
+            <div class="form-group">
+                <label for="admission_fee">Admission Fee (Rs.) *</label>
+                <input type="number" id="admission_fee" name="admission_fee" class="form-control" 
+                       step="0.01" min="0" required placeholder="e.g., 5000">
+            </div>
+            
+            <div class="form-group">
+                <label for="exam_fee">Exam Fee (Rs.) *</label>
+                <input type="number" id="exam_fee" name="exam_fee" class="form-control" 
+                       step="0.01" min="0" required placeholder="e.g., 1000">
+            </div>
+            
+            <button type="submit" class="btn btn-success" style="width: 100%;">💾 Save Fee Structure</button>
+        </form>
+    </div>
+    
+    <!-- Fee Structures List -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📋 Fee Structures for All Classes</h2>
+        </div>
+        
+        {% if fee_structures %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Class</th>
+                    <th>Monthly Fee</th>
+                    <th>Admission Fee</th>
+                    <th>Exam Fee</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fee in fee_structures %}
+                <tr>
+                    <td><strong>{{ fee.class }}</strong></td>
+                    <td>Rs. {{ "%,.2f"|format(fee.monthly_fee) }}</td>
+                    <td>Rs. {{ "%,.2f"|format(fee.admission_fee) }}</td>
+                    <td>Rs. {{ "%,.2f"|format(fee.exam_fee) }}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="editFee('{{ fee.class }}', {{ fee.monthly_fee }}, {{ fee.admission_fee }}, {{ fee.exam_fee }})">
+                            ✏️ Edit
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #999;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">💰</div>
+            <p>No fee structures set yet. Use the form to add fees for each class.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+const feeData = {
+    {% for fee in fee_structures %}
+    '{{ fee.class }}': {
+        monthly: {{ fee.monthly_fee }},
+        admission: {{ fee.admission_fee }},
+        exam: {{ fee.exam_fee }}
+    },
+    {% endfor %}
+};
+
+function loadFee(className) {
+    if (feeData[className]) {
+        document.getElementById('monthly_fee').value = feeData[className].monthly;
+        document.getElementById('admission_fee').value = feeData[className].admission;
+        document.getElementById('exam_fee').value = feeData[className].exam;
+    } else {
+        document.getElementById('monthly_fee').value = '';
+        document.getElementById('admission_fee').value = '';
+        document.getElementById('exam_fee').value = '';
+    }
+}
+
+function editFee(className, monthlyFee, admissionFee, examFee) {
+    document.getElementById('classSelect').value = className;
+    document.getElementById('monthly_fee').value = monthlyFee;
+    document.getElementById('admission_fee').value = admissionFee;
+    document.getElementById('exam_fee').value = examFee;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+{% endblock %}

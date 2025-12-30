@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Admin Settings - {{ school_settings.school_name if school_settings else 'The NorthStar Academy' }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>⚙️ Admin Settings</h1>
+    <p>Manage your account and school settings</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <!-- Admin Account Settings -->
+    <div class="card">
+        <div class="card-header">
+            <h2>👤 Admin Account</h2>
+        </div>
+        <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="action" value="change_username">
+            
+            <div class="form-group">
+                <label>Current Username</label>
+                <input type="text" class="form-control" value="{{ admin.username }}" disabled>
+            </div>
+            
+            <div class="form-group">
+                <label>New Username</label>
+                <input type="text" name="new_username" class="form-control" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Change Username</button>
+        </form>
+        
+        <hr style="margin: 2rem 0;">
+        
+        <div>
+            <h3>Change Password</h3>
+            <p style="color: #757575;">To change your password, go to your <a href="{{ url_for('main.admin_profile') }}">profile page</a>.</p>
+        </div>
+    </div>
+    
+    <!-- School Settings -->
+    <div class="card">
+        <div class="card-header">
+            <h2>🏫 School Settings</h2>
+        </div>
+        <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="action" value="update_school">
+            
+            <div class="form-group">
+                <label>School Name</label>
+                <input type="text" name="school_name" class="form-control" 
+                       value="{{ school_settings.school_name if school_settings else 'The NorthStar Academy' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Academic Year</label>
+                <input type="text" name="academic_year" class="form-control" 
+                       value="{{ school_settings.academic_year if school_settings else '2024-25' }}" 
+                       placeholder="e.g., 2024-25" required>
+            </div>
+            
+            <div class="form-group">
+                <label>School Logo</label>
+                {% if school_settings and school_settings.school_logo %}
+                <div style="margin-bottom: 1rem;">
+                    <img src="{{ url_for('static', filename='uploads/' + school_settings.school_logo) }}" 
+                         alt="School Logo" style="max-width: 150px; border: 2px solid #ddd; padding: 10px; border-radius: 8px;">
+                </div>
+                {% endif %}
+                <input type="file" name="school_logo" class="form-control" accept=".png,.jpg,.jpeg">
+                <small style="color: #757575;">Upload a PNG, JPG, or JPEG file. Recommended size: 200x200 pixels</small>
+            </div>
+            
+            <button type="submit" class="btn btn-success">Update School Settings</button>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h2>ℹ️ Important Information</h2>
+    </div>
+    <ul style="line-height: 2;">
+        <li><strong>School Logo</strong>: The logo will appear on the login page and dashboard</li>
+        <li><strong>Academic Year</strong>: This will be displayed on the dashboard and reports</li>
+        <li><strong>Username Change</strong>: Make sure to remember your new username for future logins</li>
+        <li><strong>Logo Format</strong>: For best results, use a square logo with transparent background (PNG)</li>
+    </ul>
+</div>
+{% endblock %}

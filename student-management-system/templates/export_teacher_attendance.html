@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Export Teacher Attendance - {{ global_school_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 Export Teacher Attendance Report</h1>
+    <p>Generate monthly attendance reports for teachers</p>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <h2>Select Month and Year</h2>
+    </div>
+    <form method="POST">
+        <div class="form-group">
+            <label>Month *</label>
+            <select name="month" class="form-control" required>
+                {% for i in range(1, 13) %}
+                <option value="{{ i }}" {% if i == current_month %}selected{% endif %}>
+                    {{ ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][i-1] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Year *</label>
+            <select name="year" class="form-control" required>
+                {% for year in range(current_year - 2, current_year + 2) %}
+                <option value="{{ year }}" {% if year == current_year %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <button type="submit" class="btn btn-success btn-lg" style="width: 100%;">
+            📥 Download Teacher Attendance Report (Excel)
+        </button>
+    </form>
+    
+    <div style="margin-top: 2rem; padding: 1rem; background: #e3f2fd; border-radius: 8px;">
+        <h3 style="margin-top: 0; color: #1a237e;">📋 Report Information</h3>
+        <ul style="color: #555; line-height: 2;">
+            <li>Report will include all teachers</li>
+            <li>Daily attendance status for the selected month</li>
+            <li>Summary statistics (Present, Absent, Leave)</li>
+            <li>Format: Excel (.xlsx)</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

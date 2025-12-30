@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Timetable - {{ selected_class }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📅 Class Timetable</h1>
+    <div style="margin-top: 1rem;">
+        <a href="{{ url_for('main.add_timetable_entry') }}" class="btn btn-success">➕ Add Period</a>
+        <a href="{{ url_for('main.print_timetable', **{'class': selected_class}) }}" class="btn btn-info" target="_blank">🖨️ Print Timetable</a>
+    </div>
+</div>
+
+<div class="card">
+    <form method="GET" style="margin-bottom: 2rem;">
+        <div class="form-group">
+            <label>Select Class</label>
+            <select name="class" class="form-control" onchange="this.form.submit()" style="max-width: 300px;">
+                {% for class_item in classes %}
+                <option value="{{ class_item.class }}" {% if class_item.class == selected_class %}selected{% endif %}>
+                    {{ class_item.class }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+    
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #2196F3; color: white;">
+                    <th style="padding: 1rem; border: 1px solid #ddd;">Period / Day</th>
+                    {% for day in days %}
+                    <th style="padding: 1rem; border: 1px solid #ddd;">{{ day }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for period in periods %}
+                <tr>
+                    <td style="padding: 1rem; border: 1px solid #ddd; background: #e3f2fd; font-weight: bold; text-align: center;">
+                        Period {{ period }}
+                    </td>
+                    {% for day in days %}
+                    <td style="padding: 0.5rem; border: 1px solid #ddd; min-width: 150px;">
+                        {% set entry = timetable[day][period] %}
+                        {% if entry %}
+                        <div style="background: #f0f8ff; padding: 0.75rem; border-radius: 5px; border-left: 4px solid #2196F3;">
+                            <div style="font-weight: bold; color: #1a237e;">{{ entry.subject }}</div>
+                            <div style="font-size: 0.85rem; color: #555;">
+                                👨‍🏫 {{ entry.first_name }} {{ entry.last_name if entry.first_name else 'No Teacher' }}
+                            </div>
+                            <div style="font-size: 0.8rem; color: #777;">
+                                ⏰ {{ entry.start_time }} - {{ entry.end_time }}
+                            </div>
+                            {% if entry.room_number %}
+                            <div style="font-size: 0.8rem; color: #777;">
+                                🚪 Room: {{ entry.room_number }}
+                            </div>
+                            {% endif %}
+                            <div style="margin-top: 0.5rem;">
+                                <a href="{{ url_for('main.edit_timetable_entry', entry_id=entry.id) }}" 
+                                   class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="POST" action="{{ url_for('main.delete_timetable_entry', entry_id=entry.id) }}" 
+                                      style="display: inline;" onsubmit="return confirm('Delete this entry?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div style="text-align: center; color: #ccc; padding: 2rem;">
+                            <div>—</div>
+                            <div style="font-size: 0.75rem;">Free Period</div>
+                        </div>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h2>ℹ️ Instructions</h2>
+    </div>
+    <ul style="line-height: 2;">
+        <li>Click "<strong>Add Period</strong>" to create a new timetable entry</li>
+        <li>Select a class from the dropdown to view its timetable</li>
+        <li>Each cell shows the subject, teacher, time, and room number</li>
+        <li>Click "<strong>Edit</strong>" to modify an entry or "<strong>Delete</strong>" to remove it</li>
+        <li>Use "<strong>Print Timetable</strong>" to get a printer-friendly version</li>
+    </ul>
+</div>
+{% endblock %}

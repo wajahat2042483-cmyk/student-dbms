@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timetable - {{ selected_class }}</title>
+    <style>
+        @media print {
+            .no-print { display: none; }
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            color: #1a237e;
+        }
+        .header p {
+            margin: 5px 0;
+            color: #555;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 2px solid #1a237e;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #2196F3;
+            color: white;
+            font-weight: bold;
+        }
+        .period-header {
+            background-color: #e3f2fd;
+            font-weight: bold;
+        }
+        .subject {
+            font-weight: bold;
+            color: #1a237e;
+            font-size: 14px;
+        }
+        .teacher {
+            color: #555;
+            font-size: 12px;
+        }
+        .time {
+            color: #777;
+            font-size: 11px;
+        }
+        .empty {
+            color: #ccc;
+        }
+        .btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            background: #1976D2;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ school_settings.school_name if school_settings else 'The North Star Academy' }}</h1>
+        <p style="font-size: 18px; font-weight: bold;">Class Timetable - {{ selected_class }}</p>
+        <p>Academic Year: {{ school_settings.academic_year if school_settings else '2024-25' }}</p>
+    </div>
+    
+    <div class="no-print" style="text-align: center; margin-bottom: 20px;">
+        <button class="btn" onclick="window.print()">🖨️ Print Timetable</button>
+        <button class="btn" onclick="window.close()">✖️ Close</button>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 100px;">Period</th>
+                {% for day in days %}
+                <th>{{ day }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for period in periods %}
+            <tr>
+                <td class="period-header">Period {{ period }}</td>
+                {% for day in days %}
+                <td>
+                    {% set entry = timetable[day][period] %}
+                    {% if entry %}
+                        <div class="subject">{{ entry.subject }}</div>
+                        <div class="teacher">{{ entry.first_name }} {{ entry.last_name if entry.first_name else '' }}</div>
+                        <div class="time">{{ entry.start_time }} - {{ entry.end_time }}</div>
+                        {% if entry.room_number %}
+                        <div class="time">Room: {{ entry.room_number }}</div>
+                        {% endif %}
+                    {% else %}
+                        <div class="empty">—</div>
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div style="margin-top: 30px; font-size: 12px; color: #777;">
+        <p>Generated on: {{ now().strftime('%B %d, %Y at %I:%M %p') }}</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}View Student{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Student Details</h1></div>
+<div class="card">
+    <h2>{{ student.first_name }} {{ student.last_name }}</h2>
+    <p><strong>Student ID:</strong> {{ student.student_id }}</p>
+    <p><strong>Class:</strong> {{ student.class }} - Section {{ student.section }}</p>
+    <p><strong>Roll Number:</strong> {{ student.roll_number }}</p>
+    <p><strong>Father's Name:</strong> {{ student.father_name }}</p>
+    <p><strong>Date of Birth:</strong> {{ format_date(student.date_of_birth) }} (Age: {{ calculate_age(student.date_of_birth) }})</p>
+    <p><strong>Gender:</strong> {{ student.gender }}</p>
+    <p><strong>Address:</strong> {{ student.address }}</p>
+    <p><strong>Phone:</strong> {{ student.phone or 'N/A' }}</p>
+    <p><strong>Email:</strong> {{ student.email or 'N/A' }}</p>
+    <p><strong>Admission Date:</strong> {{ format_date(student.admission_date) }}</p>
+    <div class="btn-group">
+        <a href="{{ url_for('main.edit_student', student_id=student.id) }}" class="btn btn-primary">Edit</a>
+        <a href="{{ url_for('main.students') }}" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+{% endblock %}

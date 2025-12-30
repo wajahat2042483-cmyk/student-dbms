@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Student Leave Management - {{ global_school_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 Student Leave Management</h1>
+    <p>Record and manage student leave applications</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+    <!-- Add Leave Form -->
+    <div class="card">
+        <div class="card-header">
+            <h2>➕ Add Leave Record</h2>
+        </div>
+        <form method="POST">
+            <div class="form-group">
+                <label>Select Student *</label>
+                <select name="student_id" class="form-control" required>
+                    <option value="">-- Select Student --</option>
+                    {% for student in students %}
+                    <option value="{{ student.id }}">{{ student.student_id }} - {{ student.first_name }} {{ student.last_name }} ({{ student.class }}-{{ student.section }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Start Date *</label>
+                <input type="date" name="start_date" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label>End Date *</label>
+                <input type="date" name="end_date" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Reason for Leave *</label>
+                <textarea name="reason" class="form-control" rows="3" required></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Add Leave Record</button>
+        </form>
+    </div>
+    
+    <!-- Leave Records List -->
+    <div class="card">
+        <div class="card-header">
+            <h2>📋 All Leave Records</h2>
+        </div>
+        
+        {% if leaves %}
+        <div style="max-height: 600px; overflow-y: auto;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Class</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in leaves %}
+                    <tr>
+                        <td>{{ leave.first_name }} {{ leave.last_name }}</td>
+                        <td>{{ leave.class }}-{{ leave.section }}</td>
+                        <td>{{ leave.start_date }}</td>
+                        <td>{{ leave.end_date }}</td>
+                        <td>{{ leave.reason }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #999;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">📋</div>
+            <p>No leave records yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

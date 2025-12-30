@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Add Teacher{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Add Teacher</h1></div>
+<div class="card">
+    <form method="POST">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Teacher ID</label>
+                <input type="text" name="teacher_id" class="form-control" value="{{ next_teacher_id }}" readonly>
+            </div>
+            <div class="form-group">
+                <label>First Name *</label>
+                <input type="text" name="first_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Last Name *</label>
+                <input type="text" name="last_name" class="form-control" required>
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Date of Birth *</label>
+                <input type="date" name="date_of_birth" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Gender *</label>
+                <select name="gender" class="form-control" required>
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Phone *</label>
+                <input type="text" name="phone" class="form-control" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Address *</label>
+            <textarea name="address" class="form-control" rows="3" required></textarea>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Qualification *</label>
+                <input type="text" name="qualification" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Subject *</label>
+                <input type="text" name="subject" class="form-control" required>
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Join Date *</label>
+                <input type="date" name="join_date" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Salary *</label>
+                <input type="number" name="salary" class="form-control" required>
+            </div>
+        </div>
+        <div class="btn-group">
+            <button type="submit" class="btn btn-success">Add Teacher</button>
+            <a href="{{ url_for('main.teachers') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

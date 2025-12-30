@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ global_school_name }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            padding: 0;
+        }
+        .navbar-logo {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        .navbar-logo:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    {% if session.get('admin_id') %}
+    <nav class="navbar">
+        <a href="{{ url_for('main.dashboard') }}" class="navbar-brand">
+            {% if global_school_logo %}
+            <img src="{{ url_for('static', filename='uploads/' + global_school_logo) }}" alt="Logo" class="navbar-logo">
+            {% else %}
+            <span style="font-weight: bold; font-size: 1.2rem;">{{ global_school_name }}</span>
+            {% endif %}
+        </a>
+        <div class="navbar-menu">
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('main.students') }}">Students</a>
+            <a href="{{ url_for('main.teachers') }}">Teachers</a>
+            <a href="{{ url_for('main.fees') }}">Fees</a>
+            <a href="{{ url_for('main.attendance') }}">Attendance</a>
+            <a href="{{ url_for('main.timetable') }}">Timetable</a>
+            <a href="{{ url_for('main.admin_settings') }}">Settings</a>
+        </div>
+        <div class="navbar-user">
+            {% if admin and admin.photo_path %}
+            <a href="{{ url_for('main.admin_profile') }}" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
+                <img src="{{ url_for('static', filename='uploads/' + admin.photo_path) }}" alt="Admin" 
+                     style="width: 35px; height: 35px; border-radius: 50%; object-fit: cover; border: 2px solid white;">
+                <span>{{ session.get('admin_name', 'Admin') }}</span>
+            </a>
+            {% else %}
+            <a href="{{ url_for('main.admin_profile') }}" style="text-decoration: none;">
+                <span>{{ session.get('admin_name', 'Admin') }}</span>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('main.logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

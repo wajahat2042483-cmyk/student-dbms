@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Add Timetable Entry{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>➕ Add Timetable Entry</h1>
+    <p>Create a new period in the class timetable</p>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Class *</label>
+                <select name="class" class="form-control" required>
+                    <option value="">Select Class</option>
+                    {% for class_item in classes %}
+                    <option value="{{ class_item.class }}">{{ class_item.class }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Day of Week *</label>
+                <select name="day_of_week" class="form-control" required>
+                    <option value="">Select Day</option>
+                    <option value="Monday">Monday</option>
+                    <option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option>
+                    <option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Period Number *</label>
+                <select name="period_number" class="form-control" required>
+                    <option value="">Select Period</option>
+                    <option value="1">Period 1</option>
+                    <option value="2">Period 2</option>
+                    <option value="3">Period 3</option>
+                    <option value="4">Period 4</option>
+                    <option value="5">Period 5</option>
+                    <option value="6">Period 6</option>
+                    <option value="7">Period 7</option>
+                    <option value="8">Period 8</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Subject *</label>
+                <input type="text" name="subject" id="subject" class="form-control" required 
+                       list="subject-list" placeholder="e.g., Mathematics, English">
+                <datalist id="subject-list">
+                    <option value="Mathematics">
+                    <option value="English">
+                    <option value="Science">
+                    <option value="Urdu">
+                    <option value="Islamiyat">
+                    <option value="Computer Science">
+                    <option value="Physics">
+                    <option value="Chemistry">
+                    <option value="Biology">
+                    <option value="History">
+                    <option value="Geography">
+                </datalist>
+            </div>
+            
+            <div class="form-group">
+                <label>Teacher</label>
+                <select name="teacher_id" id="teacher_id" class="form-control">
+                    <option value="">Select Teacher (Auto-filled based on subject)</option>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher.id }}" data-subject="{{ teacher.subject }}">
+                        {{ teacher.first_name }} {{ teacher.last_name }} ({{ teacher.subject }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Start Time *</label>
+                <input type="time" name="start_time" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label>End Time *</label>
+                <input type="time" name="end_time" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Room Number</label>
+                <input type="text" name="room_number" class="form-control" placeholder="e.g., Room 101">
+            </div>
+        </div>
+        
+        <div class="btn-group" style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">➕ Add Entry</button>
+            <a href="{{ url_for('main.timetable') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Auto-fill teacher based on subject selection
+document.getElementById('subject').addEventListener('change', function() {
+    var subject = this.value;
+    var teacherSelect = document.getElementById('teacher_id');
+    
+    // Find teachers teaching this subject
+    var options = teacherSelect.querySelectorAll('option');
+    var foundTeacher = false;
+    
+    for (var i = 0; i < options.length; i++) {
+        var teacherSubject = options[i].getAttribute('data-subject');
+        if (teacherSubject && teacherSubject.toLowerCase() === subject.toLowerCase()) {
+            teacherSelect.value = options[i].value;
+            foundTeacher = true;
+            break;
+        }
+    }
+    
+    if (!foundTeacher && subject) {
+        // If no exact match, try partial match
+        for (var i = 0; i < options.length; i++) {
+            var teacherSubject = options[i].getAttribute('data-subject');
+            if (teacherSubject && teacherSubject.toLowerCase().includes(subject.toLowerCase())) {
+                teacherSelect.value = options[i].value;
+                break;
+            }
+        }
+    }
+});
+
+// Also listen for input event for better UX
+document.getElementById('subject').addEventListener('input', function() {
+    this.dispatchEvent(new Event('change'));
+});
+</script>
+{% endblock %}
